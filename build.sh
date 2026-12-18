@@ -1,6 +1,6 @@
 #!/bin/sh
 # Build, test, and sign installable HMG-API & NEMESIS packages for hmgapi-bounce into dist/:
-#   dist/hmgapi-bounce-v<ver>.zip                 Signed HMG-API mod archive (for Wi-Fi ADB or CLI install)
+#   dist/hmgapi-bounce-v<ver>.hmgapi.zip          Signed HMG-API mod archive (for Wi-Fi ADB or CLI install)
 #   dist/hmgapi-bounce-v<ver>-hmgapi-usb.zip      FAT32 USB stick for HMG-API -> Updates from USB
 #   dist/hmgapi-bounce-v<ver>-nemesis-package.zip Signed NEMESIS package archive
 #   dist/hmgapi-bounce-v<ver>-nemesis-usb.zip     FAT32 USB stick for NEMESIS USB Package Store
@@ -94,7 +94,7 @@ SIGNED_ZIP=$(echo "$PKG_OUT" | tail -1)
 sh "$HMGAPI_SDK/bin/mknemesismod.sh" "$SIGNED_ZIP"
 
 mkdir -p dist
-HMGAPI_ZIP="dist/${MOD}-v${VER}.zip"
+HMGAPI_ZIP="dist/${MOD}-v${VER}.hmgapi.zip"
 HMGAPI_USB="dist/${MOD}-v${VER}-hmgapi-usb.zip"
 NEM_PKG="dist/${MOD}-v${VER}-nemesis-package.zip"
 NEM_USB="dist/${MOD}-v${VER}-nemesis-usb.zip"
@@ -127,7 +127,13 @@ with zipfile.ZipFile(hmg_usb, "w", zipfile.ZIP_STORED) as z:
     z.writestr(zi, open(hmg_zip, "rb").read())
 PY
 
-(cd dist && sha256sum *.zip > SHA256SUMS)
 UUID=$(java -cp "$HMGAPI_SDK/lib/hmgapi-engine.jar" hmgapi.engine.Signing uuid "${HMGAPI_KEY}.pub")
+if [ -f "${HMGAPI_VERIFY_SCRIPT:-../gen5w-suite/tools/verify-mod-release.py}" ]; then
+    python3 "${HMGAPI_VERIFY_SCRIPT:-../gen5w-suite/tools/verify-mod-release.py}" \
+        "$HMGAPI_ZIP" --expected-id "$MOD" --expected-uuid "$UUID" \
+        --engine-jar "$HMGAPI_SDK/lib/hmgapi-engine.jar"
+fi
+
+(cd dist && sha256sum *.zip > SHA256SUMS)
 echo "== Built installable packages (author key UUID: $UUID) =="
 cat dist/SHA256SUMS

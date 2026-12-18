@@ -51,7 +51,7 @@ It works out of the box on **stock `Open-HMG/HMG-API`** (`>= 1.1.0-rc.x`) with *
 ### Option C — Over ADB (USB or Home Wi-Fi)
 ```bash
 adb connect <HEAD_UNIT_IP>:5555
-adb push hmgapi-bounce-v0.1.4.zip /data/local/tmp/pkg.zip
+adb push hmgapi-bounce-v0.1.4.hmgapi.zip /data/local/tmp/pkg.zip
 adb shell "/system/bin/hmgapid engine install /data/local/tmp/pkg.zip && /system/bin/hmgapid engine apply && rm -f /data/local/tmp/pkg.zip"
 adb shell "/system/bin/hmgapid reboot"
 ```
